@@ -2,13 +2,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-
 public class Project {
     private final int id;
     private final String name;
     private final List<Story> stories;
     private int nextStoryId;
-
 
     public Project(int id, String name) {
         this.id = id;
@@ -16,7 +14,6 @@ public class Project {
         this.stories = new ArrayList<>();
         this.nextStoryId = 1;
     }
-
 
     public Story createStory(String title) {
         Story story = new Story(nextStoryId++, title);
@@ -37,11 +34,9 @@ public class Project {
         return Collections.unmodifiableList(stories);
     }
 
-
     public int getId() {
         return id;
     }
-
 
     public String getName() {
         return name;
