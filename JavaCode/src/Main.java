@@ -46,12 +46,17 @@ public class Main {
 
     private void openProject() {
         listAllProjects();
+        if (blackboard.getProjects().isEmpty()) {
+            return;
+        }
+
         int projectId = readInt("Project id: ");
         Project project = blackboard.getProjectById(projectId);
         if (project == null) {
             System.out.println("Project not found.");
             return;
         }
+
         projectMenu(project);
     }
 
@@ -66,26 +71,35 @@ public class Main {
 
             int choice = readInt("Choose: ");
             switch (choice) {
-                case 1 -> {
-                    String title = readNonEmpty("Story title: ");
-                    Story story = project.createStory(title);
-                    System.out.println("Created story #" + story.getId() + ": " + story.getTitle());
-                }
-                case 2 -> {
-                    listStories(project);
-                    int storyId = readInt("Story id: ");
-                    Story story = project.getStoryById(storyId);
-                    if (story == null) {
-                        System.out.println("Story not found.");
-                    } else {
-                        storyMenu(story);
-                    }
-                }
+                case 1 -> addStory(project);
+                case 2 -> openStory(project);
                 case 3 -> listStories(project);
                 case 0 -> inProject = false;
                 default -> System.out.println("Invalid choice.");
             }
         }
+    }
+
+    private void addStory(Project project) {
+        String title = readNonEmpty("Story title: ");
+        Story story = project.createStory(title);
+        System.out.println("Created story #" + story.getId() + ": " + story.getTitle());
+    }
+
+    private void openStory(Project project) {
+        listStories(project);
+        if (project.getStories().isEmpty()) {
+            return;
+        }
+
+        int storyId = readInt("Story id: ");
+        Story story = project.getStoryById(storyId);
+        if (story == null) {
+            System.out.println("Story not found.");
+            return;
+        }
+
+        storyMenu(story);
     }
 
     private void storyMenu(Story story) {
@@ -99,17 +113,19 @@ public class Main {
 
             int choice = readInt("Choose: ");
             switch (choice) {
-                case 1 -> {
-                    String title = readNonEmpty("Task title: ");
-                    Task task = story.createTask(title);
-                    System.out.println("Created task #" + task.getId() + ": " + task.getTitle());
-                }
+                case 1 -> addTask(story);
                 case 2 -> listTasks(story);
                 case 3 -> deleteTask(story);
                 case 0 -> inStory = false;
                 default -> System.out.println("Invalid choice.");
             }
         }
+    }
+
+    private void addTask(Story story) {
+        String title = readNonEmpty("Task title: ");
+        Task task = story.createTask(title);
+        System.out.println("Created task #" + task.getId() + ": " + task.getTitle());
     }
 
     private void deleteTask(Story story) {
@@ -190,3 +206,5 @@ public class Main {
         }
     }
 }
+
+//main.java

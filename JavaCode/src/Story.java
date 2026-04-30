@@ -52,3 +52,5 @@ public class Story {
         return title;
     }
 }
+
+//story.java
