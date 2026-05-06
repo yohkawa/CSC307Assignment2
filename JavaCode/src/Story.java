@@ -1,18 +1,33 @@
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
+/**
+ * Groups {@link Task} items under a narrative title.
+ */
 public class Story {
+
     private final int id;
     private final String title;
-    private final List<Task> tasks;
-    private int nextTaskId;
+    private final List<Task> tasks = new ArrayList<>();
+    private int nextTaskId = 1;
 
     public Story(int id, String title) {
+        if (id < 0) {
+            throw new IllegalArgumentException("id must not be negative");
+        }
         this.id = id;
-        this.title = title;
-        this.tasks = new ArrayList<>();
-        this.nextTaskId = 1;
+        this.title = validateTitle(title);
+    }
+
+    private static String validateTitle(String title) {
+        Objects.requireNonNull(title, "title");
+        String trimmed = title.trim();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException("title must not be blank");
+        }
+        return trimmed;
     }
 
     public Task createTask(String title) {
@@ -22,22 +37,14 @@ public class Story {
     }
 
     public Task getTaskById(int taskId) {
-        for (Task task : tasks) {
-            if (task.getId() == taskId) {
-                return task;
-            }
-        }
-        return null;
+        return tasks.stream()
+                .filter(task -> task.getId() == taskId)
+                .findFirst()
+                .orElse(null);
     }
 
     public boolean deleteTaskById(int taskId) {
-        for (int i = 0; i < tasks.size(); i++) {
-            if (tasks.get(i).getId() == taskId) {
-                tasks.remove(i);
-                return true;
-            }
-        }
-        return false;
+        return tasks.removeIf(task -> task.getId() == taskId);
     }
 
     public List<Task> getTasks() {
@@ -51,6 +58,9 @@ public class Story {
     public String getTitle() {
         return title;
     }
-}
 
-//story.java
+    @Override
+    public String toString() {
+        return "#" + id + " " + title;
+    }
+}

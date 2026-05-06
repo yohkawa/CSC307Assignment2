@@ -1,30 +1,62 @@
 import java.util.List;
+import java.util.Objects;
 import java.util.Scanner;
 
-public class Main {
-    private final Scanner scanner;
+/**
+ * CLI composition root: receives the shared {@link Blackboard} from {@link #main}. Phase 1 registers
+ * a sample observer so top-level project changes are visible; nested edits do not notify yet.
+ */
+public final class Main {
+
+    private static final String MENU_PROMPT = "Choose: ";
+
+    private static final int MENU_EXIT = 0;
+    private static final int MENU_CREATE_PROJECT = 1;
+    private static final int MENU_OPEN_PROJECT = 2;
+    private static final int MENU_LIST_PROJECTS = 3;
+
+    private static final int PROJECT_BACK = 0;
+    private static final int PROJECT_ADD_STORY = 1;
+    private static final int PROJECT_OPEN_STORY = 2;
+    private static final int PROJECT_LIST_STORIES = 3;
+
+    private static final int STORY_BACK = 0;
+    private static final int STORY_ADD_TASK = 1;
+    private static final int STORY_LIST_TASKS = 2;
+    private static final int STORY_DELETE_TASK = 3;
+
+    private final Scanner scanner = new Scanner(System.in);
     private final Blackboard blackboard;
 
-    public Main() {
-        this.scanner = new Scanner(System.in);
-        this.blackboard = new Blackboard();
+    public Main(Blackboard blackboard) {
+        this.blackboard = Objects.requireNonNull(blackboard, "blackboard");
     }
 
     public static void main(String[] args) {
-        new Main().run();
+        Blackboard blackboard = new Blackboard();
+        blackboard.addObserver(() ->
+                System.out.println("[observer] blackboard project list changed (top-level only in phase 1)"));
+        new Main(blackboard).run();
     }
 
-    private void run() {
+    /**
+     * Runs the interactive CLI on the calling thread (blocking). Useful when the GUI is not used.
+     */
+    public void run() {
         boolean running = true;
         while (running) {
             printMainMenu();
-            int choice = readInt("Choose: ");
-            switch (choice) {
-                case 1 -> createProject();
-                case 2 -> openProject();
-                case 3 -> listAllProjects();
-                case 0 -> running = false;
-                default -> System.out.println("Invalid choice.");
+            int choice = readInt(MENU_PROMPT);
+            if (choice == MENU_CREATE_PROJECT) {
+                createProject();
+            } else if (choice == MENU_OPEN_PROJECT) {
+                openProject();
+            } else if (choice == MENU_LIST_PROJECTS) {
+                listAllProjects();
+            } else if (choice == MENU_EXIT) {
+                running = false;
+            } else {
+                System.out.println("Invalid choice.");
             }
         }
         System.out.println("Bye.");
@@ -32,10 +64,10 @@ public class Main {
 
     private void printMainMenu() {
         System.out.println("\n=== Blackboard CLI ===");
-        System.out.println("1) Create project");
-        System.out.println("2) Open project");
-        System.out.println("3) List projects");
-        System.out.println("0) Exit");
+        System.out.println(MENU_CREATE_PROJECT + ") Create project");
+        System.out.println(MENU_OPEN_PROJECT + ") Open project");
+        System.out.println(MENU_LIST_PROJECTS + ") List projects");
+        System.out.println(MENU_EXIT + ") Exit");
     }
 
     private void createProject() {
@@ -64,18 +96,22 @@ public class Main {
         boolean inProject = true;
         while (inProject) {
             System.out.println("\n--- Project: " + project.getName() + " ---");
-            System.out.println("1) Add story");
-            System.out.println("2) Open story");
-            System.out.println("3) List stories");
-            System.out.println("0) Back");
+            System.out.println(PROJECT_ADD_STORY + ") Add story");
+            System.out.println(PROJECT_OPEN_STORY + ") Open story");
+            System.out.println(PROJECT_LIST_STORIES + ") List stories");
+            System.out.println(PROJECT_BACK + ") Back");
 
-            int choice = readInt("Choose: ");
-            switch (choice) {
-                case 1 -> addStory(project);
-                case 2 -> openStory(project);
-                case 3 -> listStories(project);
-                case 0 -> inProject = false;
-                default -> System.out.println("Invalid choice.");
+            int choice = readInt(MENU_PROMPT);
+            if (choice == PROJECT_ADD_STORY) {
+                addStory(project);
+            } else if (choice == PROJECT_OPEN_STORY) {
+                openStory(project);
+            } else if (choice == PROJECT_LIST_STORIES) {
+                listStories(project);
+            } else if (choice == PROJECT_BACK) {
+                inProject = false;
+            } else {
+                System.out.println("Invalid choice.");
             }
         }
     }
@@ -106,18 +142,22 @@ public class Main {
         boolean inStory = true;
         while (inStory) {
             System.out.println("\n--- Story: " + story.getTitle() + " ---");
-            System.out.println("1) Add task");
-            System.out.println("2) List tasks");
-            System.out.println("3) Delete task");
-            System.out.println("0) Back");
+            System.out.println(STORY_ADD_TASK + ") Add task");
+            System.out.println(STORY_LIST_TASKS + ") List tasks");
+            System.out.println(STORY_DELETE_TASK + ") Delete task");
+            System.out.println(STORY_BACK + ") Back");
 
-            int choice = readInt("Choose: ");
-            switch (choice) {
-                case 1 -> addTask(story);
-                case 2 -> listTasks(story);
-                case 3 -> deleteTask(story);
-                case 0 -> inStory = false;
-                default -> System.out.println("Invalid choice.");
+            int choice = readInt(MENU_PROMPT);
+            if (choice == STORY_ADD_TASK) {
+                addTask(story);
+            } else if (choice == STORY_LIST_TASKS) {
+                listTasks(story);
+            } else if (choice == STORY_DELETE_TASK) {
+                deleteTask(story);
+            } else if (choice == STORY_BACK) {
+                inStory = false;
+            } else {
+                System.out.println("Invalid choice.");
             }
         }
     }
@@ -206,5 +246,3 @@ public class Main {
         }
     }
 }
-
-//main.java
