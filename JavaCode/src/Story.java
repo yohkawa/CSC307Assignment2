@@ -4,21 +4,24 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Groups {@link Task} items under a narrative title.
+ * Groups {@link Task} items under a narrative title. Notifies the shared {@link Blackboard} when
+ * tasks are created or removed so observers can refresh.
  */
 public class Story {
 
     private final int id;
     private final String title;
     private final List<Task> tasks = new ArrayList<>();
+    private final Blackboard blackboard;
     private int nextTaskId = 1;
 
-    public Story(int id, String title) {
+    public Story(int id, String title, Blackboard blackboard) {
         if (id < 0) {
             throw new IllegalArgumentException("id must not be negative");
         }
         this.id = id;
         this.title = validateTitle(title);
+        this.blackboard = Objects.requireNonNull(blackboard, "blackboard");
     }
 
     private static String validateTitle(String title) {
@@ -33,6 +36,7 @@ public class Story {
     public Task createTask(String title) {
         Task task = new Task(nextTaskId++, title);
         tasks.add(task);
+        blackboard.notifyObservers();
         return task;
     }
 
@@ -44,7 +48,11 @@ public class Story {
     }
 
     public boolean deleteTaskById(int taskId) {
-        return tasks.removeIf(task -> task.getId() == taskId);
+        boolean removed = tasks.removeIf(task -> task.getId() == taskId);
+        if (removed) {
+            blackboard.notifyObservers();
+        }
+        return removed;
     }
 
     public List<Task> getTasks() {

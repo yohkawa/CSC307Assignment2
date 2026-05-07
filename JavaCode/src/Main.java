@@ -3,8 +3,8 @@ import java.util.Objects;
 import java.util.Scanner;
 
 /**
- * CLI composition root: receives the shared {@link Blackboard} from {@link #main}. Phase 1 registers
- * a sample observer so top-level project changes are visible; nested edits do not notify yet.
+ * CLI for the fully wired observable blackboard. The {@link Blackboard} is owned by the caller
+ * (typically constructed in {@link #main}).
  */
 public final class Main {
 
@@ -33,10 +33,7 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        Blackboard blackboard = new Blackboard();
-        blackboard.addObserver(() ->
-                System.out.println("[observer] blackboard project list changed (top-level only in phase 1)"));
-        new Main(blackboard).run();
+        new Main(new Blackboard()).run();
     }
 
     /**
