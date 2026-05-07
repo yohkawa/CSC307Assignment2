@@ -1,10 +1,14 @@
+import javax.swing.SwingUtilities;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
 
 /**
- * CLI for the fully wired observable blackboard. The {@link Blackboard} is owned by the caller
- * (typically constructed in {@link #main}).
+ * Application entry and optional command-line explorer for the blackboard hierarchy. The default
+ * {@link #main} is the composition root: it constructs a single {@link Blackboard} and passes it
+ * into the Swing {@link GUI}. The CLI is available via {@link #run()} when you construct
+ * {@code Main} with the same shared instance.
  */
 public final class Main {
 
@@ -33,7 +37,8 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        new Main(new Blackboard()).run();
+        Blackboard blackboard = new Blackboard();
+        SwingUtilities.invokeLater(() -> new GUI(blackboard));
     }
 
     /**
